@@ -1,0 +1,172 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Division {
+  id              Int        @id @default(autoincrement())
+  slug            String     @unique
+  districts       District[] 
+
+  name_en         String     @unique
+  name_bn         String     @unique
+  title_en        String?
+  title_bn        String?
+  subtitle_en     String?
+  subtitle_bn     String?
+  description_en  String?
+  description_bn  String?
+}
+
+model District {
+  id              Int        @id @default(autoincrement())
+  slug            String     @unique
+
+  division_id     Int
+  division        Division   @relation(fields: [division_id], references: [id])
+  sub_districts   SubDistrict[]
+  city_corporations   CityCorporation[]
+
+  name_en         String?
+  name_bn         String?
+  title_en        String?
+  title_bn        String?
+  subtitle_en     String?
+  subtitle_bn     String?
+  description_en  String?
+  description_bn  String?
+}
+
+
+model SubDistrict {
+  id              Int        @id @default(autoincrement())
+  slug            String
+
+  district_id     Int
+  district        District   @relation(fields: [district_id], references: [id])
+  union           Union[]
+
+  name_en         String?
+  name_bn         String?
+  title_en        String?
+  title_bn        String?
+  subtitle_en     String?
+  subtitle_bn     String?
+  description_en  String?
+  description_bn  String?
+}
+
+model Union {
+  id              Int        @id @default(autoincrement())
+  slug            String    
+
+  sub_district_id Int
+  sub_district    SubDistrict   @relation(fields: [sub_district_id], references: [id])
+  village         Village[]
+  mouza           Mouza[]
+
+  name_en         String?
+  name_bn         String?
+  title_en        String?
+  title_bn        String?
+  subtitle_en     String?
+  subtitle_bn     String?
+  description_en  String?
+  description_bn  String?
+}
+
+model Village {
+  id              Int        @id @default(autoincrement())
+  slug            String    
+
+  union_id        Int
+  union           Union   @relation(fields: [union_id], references: [id])
+
+  name_en         String?
+  name_bn         String?
+  title_en        String?
+  title_bn        String?
+  subtitle_en     String?
+  subtitle_bn     String?
+  description_en  String?
+  description_bn  String?
+}
+
+model Mouza {
+  id              Int        @id @default(autoincrement())
+  slug            String    
+
+  union_id        Int
+  union           Union   @relation(fields: [union_id], references: [id])
+
+  name_en         String?
+  name_bn         String?
+  title_en        String?
+  title_bn        String?
+  subtitle_en     String?
+  subtitle_bn     String?
+  description_en  String?
+  description_bn  String?
+}
+
+
+
+
+
+model CityCorporation {
+  id              Int     @id @default(autoincrement())
+  slug            String
+
+  district_id     Int
+  district        District   @relation(fields: [district_id], references: [id])
+  wards           Ward[]
+
+  name_en         String?
+  name_bn         String?
+  title_en        String?
+  title_bn        String?
+  subtitle_en     String?
+  subtitle_bn     String?
+  description_en  String?
+  description_bn  String?
+}
+
+model Ward {
+  id               Int       @id @default(autoincrement())
+  slug             String
+
+  city_corporation_id  Int
+  city_corporation    CityCorporation @relation(fields: [city_corporation_id], references: [id])
+  mohollas            Moholla[]
+  
+  name_en         String?
+  name_bn         String?
+  title_en        String?
+  title_bn        String?
+  subtitle_en     String?
+  subtitle_bn     String?
+  description_en  String?
+  description_bn  String?
+}
+
+model Moholla {
+  id              Int        @id @default(autoincrement())
+  slug            String    
+
+  ward_id         Int
+  wards           Ward   @relation(fields: [ward_id], references: [id])
+
+  name_en         String?
+  name_bn         String?
+  title_en        String?
+  title_bn        String?
+  subtitle_en     String?
+  subtitle_bn     String?
+  description_en  String?
+  description_bn  String?
+}
